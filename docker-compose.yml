@@ -2,7 +2,7 @@ services:
   strava-auto:
     build: .
     env_file:
-      - .env
+      - stack.env
     environment:
       DB_PATH: /data/strava_auto.sqlite3
     volumes:
