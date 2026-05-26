@@ -1,10 +1,13 @@
 services:
   strava-auto:
     build: .
-    env_file:
-      - stack.env
     environment:
-      DB_PATH: /data/strava_auto.sqlite3
+      STRAVA_CLIENT_ID: ${STRAVA_CLIENT_ID}
+      STRAVA_CLIENT_SECRET: ${STRAVA_CLIENT_SECRET}
+      STRAVA_REFRESH_TOKEN: ${STRAVA_REFRESH_TOKEN}
+      DRY_RUN: ${DRY_RUN:-true}
+      PER_PAGE: ${PER_PAGE:-20}
+      DB_PATH: ${DB_PATH:-/data/strava_auto.sqlite3}
     volumes:
       - strava_data:/data
 

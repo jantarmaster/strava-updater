@@ -56,11 +56,17 @@ Nebo přes Docker Compose:
 docker compose run --rm strava-auto
 ```
 
-Compose používá `stack.env` a ukládá SQLite databázi do Docker volume `strava_data`, takže evidence zpracovaných aktivit přežije další spuštění kontejneru.
+Compose ukládá SQLite databázi do Docker volume `strava_data`, takže evidence zpracovaných aktivit přežije další spuštění kontejneru.
+
+Lokálně můžeš použít `stack.env` takto:
+
+```bash
+docker compose --env-file stack.env run --rm strava-auto
+```
 
 ## Portainer
 
-Pro Portainer použij `docker-compose.yml` jako stack soubor a vyplň hodnoty v `stack.env`:
+Pro Portainer použij `docker-compose.yml` jako stack soubor a hodnoty vlož do sekce Environment variables ve stacku:
 
 ```bash
 STRAVA_CLIENT_ID=...
@@ -71,7 +77,7 @@ PER_PAGE=20
 DB_PATH=/data/strava_auto.sqlite3
 ```
 
-`stack.env` je v `.gitignore`, protože po vyplnění obsahuje tajné tokeny. První spuštění nech s `DRY_RUN=true`; až po kontrole logů přepni na `DRY_RUN=false`.
+Nepoužívej v Portaineru `env_file: stack.env`, pokud ten soubor fyzicky neleží na serveru v cestě stacku. `stack.env` je v `.gitignore`, protože po vyplnění obsahuje tajné tokeny. První spuštění nech s `DRY_RUN=true`; až po kontrole logů přepni na `DRY_RUN=false`.
 
 Skript:
 
