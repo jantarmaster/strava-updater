@@ -11,5 +11,25 @@ services:
     volumes:
       - strava_data:/data
 
+  obedy:
+    build:
+      context: .
+      dockerfile: obedy/Dockerfile
+    ports:
+      - "${OBEDY_PORT:-8080}:8080"
+    environment:
+      OBEDY_PORT: 8080
+      OBEDY_CACHE_DIR: /data
+      OBEDY_CACHE_TTL: ${OBEDY_CACHE_TTL:-1800}
+      OBEDY_STRED_NAZEV: ${OBEDY_STRED_NAZEV:-Halasovo náměstí, Brno-Lesná}
+      OBEDY_STRED_LAT: ${OBEDY_STRED_LAT:-49.2237}
+      OBEDY_STRED_LON: ${OBEDY_STRED_LON:-16.6262}
+      OBEDY_POLOMER_M: ${OBEDY_POLOMER_M:-1000}
+      OBEDY_RESTAURACE_JSON: ${OBEDY_RESTAURACE_JSON:-}
+    volumes:
+      - obedy_data:/data
+    restart: unless-stopped
+
 volumes:
   strava_data:
+  obedy_data:

@@ -112,6 +112,84 @@ DRY_RUN=false
 
 Skript pak začne posílat update do Stravy.
 
+---
+
+# Obedy – polední menu okolních restaurací
+
+Webová aplikace (`obedy/`), která na **jedné přehledné stránce** zobrazí dnešní
+polední menu restaurací v okolí zvoleného bodu. Výchozí bod je **Halasovo
+náměstí, Brno-Lesná** a okruh **1 km**.
+
+Data se stahují živě z [menicka.cz](https://www.menicka.cz) a filtrují se na
+kurátorovaný seznam okolních restaurací (`obedy/restaurace.py`). Karty jsou
+seřazené podle vzdálenosti, u každého jídla je cena, alergeny (číselník EU 1–14)
+a zvýrazněná polévka. Stránka funguje na mobilu i pro tisk a má světlý/tmavý režim.
+
+Ve výchozím nastavení jsou zahrnuty restaurace v Lesné s denním menu na
+menicka.cz: **Pooll Grill**, **Dukát**, **Divá Bára**.
+
+## Spuštění lokálně
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r obedy/requirements.txt
+python -m obedy
+```
+
+Aplikace poběží na `http://localhost:8080`. Stažená menu se cachují (výchozí 30
+minut), tlačítko **Aktualizovat** vynutí nové stažení.
+
+## Docker / Portainer
+
+```bash
+docker compose up -d --build obedy
+```
+
+Služba `obedy` naslouchá na portu `8080` (lze změnit přes `OBEDY_PORT`) a cache
+si drží v Docker volume `obedy_data`. V Portaineru použij `docker-compose.yml`
+jako stack; obě služby (`strava-auto` i `obedy`) jsou v jednom souboru.
+
+## Konfigurace (proměnné prostředí)
+
+| Proměnná | Výchozí | Význam |
+|---|---|---|
+| `OBEDY_PORT` | `8080` | Port webu |
+| `OBEDY_CACHE_TTL` | `1800` | Platnost cache v sekundách |
+| `OBEDY_STRED_NAZEV` | `Halasovo náměstí, Brno-Lesná` | Popisek výchozího bodu |
+| `OBEDY_STRED_LAT` / `OBEDY_STRED_LON` | `49.2237` / `16.6262` | Souřadnice výchozího bodu |
+| `OBEDY_POLOMER_M` | `1000` | Informativní poloměr okolí (m) |
+| `OBEDY_RESTAURACE_JSON` | – | Cesta k vlastnímu JSON seznamu restaurací |
+| `OBEDY_MAX_PAGES` | `15` | Kolik stránek výpisu menicka.cz projít |
+
+## Úprava seznamu restaurací
+
+Seznam je v `obedy/restaurace.py`. Přidání restaurace:
+
+1. Najdi ji na menicka.cz (vyhledej podle názvu v Brně).
+2. Z adresy stránky opiš ID – např. u
+   `https://www.menicka.cz/6863-pooll-grill.html` je ID `6863`.
+3. Přidej řádek `Restaurace(id="…", nazev="…", adresa="…", lat=…, lon=…)`.
+
+Bez úpravy kódu lze seznam přepsat externím souborem přes
+`OBEDY_RESTAURACE_JSON` (formát: pole objektů s klíči `id`, `nazev`, `adresa`,
+`lat`, `lon`, případně `presne`, `web`).
+
+## API a kontrola stavu
+
+- `GET /` – hlavní stránka
+- `GET /api/menu.json` – stejná data jako JSON
+- `GET /health` – healthcheck
+
+## Poznámky ke scrapování
+
+Aplikace se chová ohleduplně: posílá vlastní `User-Agent`, mezi stránkami čeká
+a výsledky cachuje, takže na menicka.cz míří jen pár požadavků denně. Pokud
+menicka.cz změní strukturu HTML, parser vyhodí srozumitelnou chybu a stránka
+zobrazí poslední známá data.
+
+---
+
 ## Další fáze
 
 - GPS streamy `latlng`, `altitude`, `distance`.

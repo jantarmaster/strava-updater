@@ -1,0 +1,211 @@
+:root {
+  --bg: #f4f5f7;
+  --karta-bg: #ffffff;
+  --text: #1a1c20;
+  --text-slaby: #6b7280;
+  --ohraniceni: #e5e7eb;
+  --akcent: #c2410c;          /* teplá oranžová – „oběd" */
+  --akcent-slaby: #fff1e9;
+  --polevka-bg: #fdf7ed;
+  --polevka-cara: #e0a43b;
+  --odznak-bg: #eef1f5;
+  --cena: #15803d;
+  --stin: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171c;
+    --karta-bg: #1e2127;
+    --text: #e8eaed;
+    --text-slaby: #9aa1ac;
+    --ohraniceni: #2c303a;
+    --akcent: #fb923c;
+    --akcent-slaby: #2a2018;
+    --polevka-bg: #241f16;
+    --polevka-cara: #a9772a;
+    --odznak-bg: #262a32;
+    --cena: #4ade80;
+    --stin: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px rgba(0,0,0,.25);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+a { color: inherit; }
+
+/* ---- Hlavička ---- */
+.hlavicka {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid var(--ohraniceni);
+}
+.hlavicka-vnitrek {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+.nadpis-blok h1 { margin: 0; font-size: 1.45rem; letter-spacing: -.01em; }
+.podnadpis { margin: 2px 0 0; color: var(--text-slaby); font-size: .95rem; }
+.podnadpis strong { color: var(--text); }
+.datum { text-transform: lowercase; }
+
+.hlavicka-akce { display: flex; align-items: center; gap: 16px; }
+.meta { display: flex; flex-direction: column; text-align: right; }
+.meta-radek { font-size: .85rem; color: var(--text-slaby); }
+.meta-radek b { color: var(--text); font-size: 1rem; }
+.meta-radek.cas { font-size: .78rem; }
+
+.btn-refresh {
+  appearance: none;
+  border: 1px solid var(--akcent);
+  background: var(--akcent);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter .12s ease, transform .12s ease;
+}
+.btn-refresh:hover { filter: brightness(1.07); }
+.btn-refresh:active { transform: translateY(1px); }
+
+.banner-chyba {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 20px 12px;
+  color: #92400e;
+  font-size: .9rem;
+}
+.banner-chyba .detail { color: var(--text-slaby); font-size: .8rem; }
+@media (prefers-color-scheme: dark) { .banner-chyba { color: #fbbf24; } }
+
+/* ---- Mřížka karet ---- */
+.mrizka {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.prazdno { grid-column: 1 / -1; color: var(--text-slaby); text-align: center; padding: 40px; }
+
+.karta {
+  background: var(--karta-bg);
+  border: 1px solid var(--ohraniceni);
+  border-radius: var(--radius);
+  box-shadow: var(--stin);
+  overflow: hidden;
+}
+.karta.bez-menu { opacity: .72; }
+
+.karta-hlavicka {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--ohraniceni);
+}
+.karta-nazev h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.01em; }
+.karta-nazev h2 a { text-decoration: none; }
+.karta-nazev h2 a:hover { color: var(--akcent); text-decoration: underline; }
+.adresa { margin: 3px 0 0; font-size: .82rem; color: var(--text-slaby); }
+
+.odznak-sloupec { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+.odznak {
+  font-size: .78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--odznak-bg);
+  color: var(--text-slaby);
+  white-space: nowrap;
+}
+.odznak.vzdalenost { color: var(--akcent); background: var(--akcent-slaby); }
+.odznak.cena-rozpeti { color: var(--cena); }
+
+/* ---- Jídla ---- */
+.jidla { list-style: none; margin: 0; padding: 6px 0; }
+.jidlo { padding: 9px 18px; border-bottom: 1px solid var(--ohraniceni); }
+.jidlo:last-child { border-bottom: none; }
+.jidlo.polevka { background: var(--polevka-bg); box-shadow: inset 3px 0 0 var(--polevka-cara); }
+
+.jidlo-radek { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.jidlo-nazev { font-size: .98rem; }
+.stitek-polevka {
+  font-size: .64rem; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--polevka-cara); font-weight: 700; margin-right: 2px;
+}
+.jidlo-cena {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--cena);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.alergeny { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+.alergen {
+  font-size: .68rem;
+  min-width: 18px;
+  text-align: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--odznak-bg);
+  color: var(--text-slaby);
+  cursor: help;
+}
+
+.dnes-nic { padding: 16px 18px; margin: 0; color: var(--text-slaby); font-style: italic; }
+
+/* ---- Patička ---- */
+.paticka {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px;
+  color: var(--text-slaby);
+  font-size: .82rem;
+}
+.paticka a { color: var(--akcent); }
+.paticka code { background: var(--odznak-bg); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+.jak-upravit { margin-top: 4px; opacity: .8; }
+
+@media (max-width: 560px) {
+  .hlavicka-akce { width: 100%; justify-content: space-between; }
+  .meta { text-align: left; }
+  .mrizka { padding: 16px 14px 8px; gap: 14px; grid-template-columns: 1fr; }
+}
+
+/* ---- Tisk ---- */
+@media print {
+  .hlavicka { position: static; backdrop-filter: none; }
+  .btn-refresh, .hlavicka-akce form { display: none; }
+  body { background: #fff; font-size: 11pt; }
+  .mrizka { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .karta { box-shadow: none; break-inside: avoid; }
+}

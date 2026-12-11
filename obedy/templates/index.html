@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polední menu – {{ d.stred.nazev }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+</head>
+<body>
+<header class="hlavicka">
+  <div class="hlavicka-vnitrek">
+    <div class="nadpis-blok">
+      <h1>🍽️ Polední menu</h1>
+      <p class="podnadpis">
+        do {{ d.polomer_m }} m od <strong>{{ d.stred.nazev }}</strong>
+        {% if d.datum_cz %}· <span class="datum">{{ d.datum_cz }}</span>{% endif %}
+      </p>
+    </div>
+    <div class="hlavicka-akce">
+      <div class="meta">
+        <span class="meta-radek"><b>{{ d.pocet_s_menu }}</b> z {{ d.pocet_celkem }} restaurací má dnes menu</span>
+        {% if d.aktualizovano %}
+        <span class="meta-radek cas">aktualizováno {{ d.aktualizovano[11:16] }}{% if d._z_cache %} (z mezipaměti){% endif %}</span>
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('refresh') }}">
+        <button type="submit" class="btn-refresh" title="Stáhnout aktuální menu znovu">↻ Aktualizovat</button>
+      </form>
+    </div>
+  </div>
+  {% if d._chyba %}
+  <div class="banner-chyba">
+    ⚠️ Nepodařilo se stáhnout čerstvá data z menicka.cz{% if d.aktualizovano %}, zobrazuji poslední známá{% endif %}.
+    <span class="detail">({{ d._chyba }})</span>
+  </div>
+  {% endif %}
+</header>
+
+<main class="mrizka">
+  {% if not d.restaurace %}
+    <p class="prazdno">Žádné restaurace k zobrazení. Zkontroluj konfiguraci nebo síťové připojení k menicka.cz.</p>
+  {% endif %}
+
+  {% for r in d.restaurace %}
+  <section class="karta {% if not r.ma_menu %}bez-menu{% endif %}">
+    <div class="karta-hlavicka">
+      <div class="karta-nazev">
+        <h2><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.nazev }}</a></h2>
+        {% if r.adresa %}<p class="adresa">{{ r.adresa }}</p>{% endif %}
+      </div>
+      <div class="odznak-sloupec">
+        {% if r.vzdalenost_m is not none %}
+        <span class="odznak vzdalenost" title="Vzdušná vzdálenost od {{ d.stred.nazev }}{% if not r.poloha_presna %} (poloha přibližná){% endif %}">
+          {% if not r.poloha_presna %}≈ {% endif %}{{ r.vzdalenost_m }} m
+        </span>
+        {% endif %}
+        {% if r.cena_min is not none %}
+        <span class="odznak cena-rozpeti" title="Cenové rozpětí hlavních jídel">
+          {% if r.cena_min == r.cena_max %}{{ r.cena_min }} Kč{% else %}{{ r.cena_min }}–{{ r.cena_max }} Kč{% endif %}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if r.ma_menu %}
+    <ul class="jidla">
+      {% for j in r.jidla %}
+      <li class="jidlo {% if j.polevka %}polevka{% endif %}">
+        <div class="jidlo-radek">
+          <span class="jidlo-nazev">
+            {% if j.polevka %}<span class="stitek-polevka" title="Polévka">polévka</span> {% endif %}{{ j.nazev }}
+          </span>
+          {% if j.cena %}<span class="jidlo-cena">{{ j.cena }}</span>{% endif %}
+        </div>
+        {% if j.alergeny %}
+        <div class="alergeny">
+          {% for a in j.alergeny %}<span class="alergen" title="{{ j.alergeny_popis.get(a, 'Alergen') }}">{{ a }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="dnes-nic">Dnes bez poledního menu.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</main>
+
+<footer class="paticka">
+  <p>
+    Data: <a href="https://www.menicka.cz/" target="_blank" rel="noopener">menicka.cz</a>.
+    Vzdálenosti jsou vzdušnou čarou od výchozího bodu a jsou orientační.
+    Alergeny dle číselníku EU (1–14) – najeď myší na číslo pro popis.
+  </p>
+  <p class="jak-upravit">Seznam restaurací upravíš v <code>obedy/restaurace.py</code> nebo přes <code>OBEDY_RESTAURACE_JSON</code>.</p>
+</footer>
+</body>
+</html>
